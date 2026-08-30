@@ -1,0 +1,7 @@
+﻿venv/
+__pycache__/
+*.pyc
+banana_model.keras
+*.h5
+preprocess_mode.txt
+dataset/
