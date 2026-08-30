@@ -1,8 +1,8 @@
 # 🍌 BananaVision
 
-**A Banana Ripeness Classifier — AI Ripeness Classification**
+**A Banana Ripeness Classifier**
 
-A deep learning project that classifies bananas into four ripeness categories — **Unripe**, **Ripe**, **Overripe**, and **Rotten** — using transfer learning with **ResNet50V2**, served through a modern **Flask** web application with a bilingual (🇮🇩/🇬🇧) TailwindCSS interface.
+A deep learning project that classifies bananas into four ripeness categories **Unripe**, **Ripe**, **Overripe**, and **Rotten** using transfer learning with **ResNet50V2**, served through a modern **Flask** web application with a bilingual (🇮🇩/🇬🇧) TailwindCSS interface.
 
 ![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
 ![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-FF6F00?logo=tensorflow&logoColor=white)
