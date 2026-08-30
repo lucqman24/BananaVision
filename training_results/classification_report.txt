@@ -1,0 +1,12 @@
+Evaluasi pada data test
+
+              precision    recall  f1-score   support
+
+    overripe     0.9762    0.8200    0.8913        50
+        ripe     0.8333    0.9000    0.8654        50
+      rotten     0.9423    0.9800    0.9608        50
+      unripe     0.9038    0.9400    0.9216        50
+
+    accuracy                         0.9100       200
+   macro avg     0.9139    0.9100    0.9098       200
+weighted avg     0.9139    0.9100    0.9098       200
