@@ -1,75 +1,116 @@
-<p align="center"><img src="static/logo.svg" width="300" alt="BananaVision"></p>
+# 🍌 BananaVision
 
-# BananaVision — Klasifikasi Tingkat Kematangan Buah Pisang Menggunakan ResNet50V2
+**A Banana Ripeness Classifier — AI Ripeness Classification**
 
-Sistem klasifikasi tingkat kematangan buah pisang (*unripe, ripe, overripe, rotten*) berbasis **Deep Learning** dengan arsitektur **ResNet50V2** (transfer learning), dilengkapi antarmuka web dan validasi objek non-pisang.
+A deep learning project that classifies bananas into four ripeness categories — **Unripe**, **Ripe**, **Overripe**, and **Rotten** — using transfer learning with **ResNet50V2**, served through a modern **Flask** web application with a bilingual (🇮🇩/🇬🇧) TailwindCSS interface.
 
-**Stack:** TensorFlow/Keras · Flask · HTML · JavaScript · TailwindCSS
+![Python](https://img.shields.io/badge/Python-3.11-3776AB?logo=python&logoColor=white)
+![TensorFlow](https://img.shields.io/badge/TensorFlow-2.x-FF6F00?logo=tensorflow&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.x-000000?logo=flask&logoColor=white)
+![TailwindCSS](https://img.shields.io/badge/TailwindCSS-38B2AC?logo=tailwindcss&logoColor=white)
 
-## Struktur Proyek
+---
+
+## ✨ Features
+
+- 🔍 **4-class ripeness classification** (unripe · ripe · overripe · rotten) with softmax probability distribution
+- 🛡️ **Non-banana object validation** — a MobileNetV2 (ImageNet) gate rejects images that do not contain a banana before classification
+- ⚠️ **Low-confidence warning** when the model's confidence falls below 60%
+- 🌐 **Bilingual interface** (Indonesian / English) with one-click language switching
+- 📱 **Fully responsive** — desktop, tablet, and mobile (hamburger navigation)
+- ⚡ **Real-time REST API** (`POST /predict`) returning label, confidence, per-class probabilities, description, handling recommendation, and storage advice
+
+## 🧠 Model & Results
+
+| Item | Detail |
+|---|---|
+| Architecture | ResNet50V2 (transfer learning from ImageNet) |
+| Training strategy | 2-phase: feature extraction → fine-tuning |
+| Input | 224 × 224 RGB |
+| Dataset | [Banalyzer — Banana Ripeness Classification](https://www.kaggle.com/datasets/iamchaarles/banalyzer-banana-ripeness-classification-dataset) (1,200 images, 4 balanced classes) |
+| **Test accuracy** | **91.67%** (120 held-out test images, 30 per class) |
+
+Per-class accuracy on the test evaluation:
+
+| Class | Accuracy |
+|---|---|
+| Rotten | 100% |
+| Unripe | 100% |
+| Ripe | 86.67% |
+| Overripe | 80% |
+
+<p align="center">
+  <img src="training_results/confusion_matrix.png" width="46%" alt="Confusion Matrix">
+  <img src="training_results/training_curves.png" width="52%" alt="Training Curves">
+</p>
+
+## 🏗️ System Flow
 
 ```
-banana-app/
-├── train.py               # Script training (2 tahap: feature extraction + fine-tuning)
-├── app.py                 # Backend Flask + inferensi + validasi "bukan pisang"
-├── templates/index.html   # Antarmuka web
-├── static/logo.svg        # Logo BananaVision
-├── requirements.txt
-├── dataset/               # ← letakkan dataset di sini (lihat di bawah)
-├── banana_model.keras     # ← dihasilkan otomatis oleh train.py
-└── class_names.json       # ← dihasilkan otomatis oleh train.py
+Image upload → Object validation (MobileNetV2 gate) → Preprocessing (224×224)
+            → Inference (ResNet50V2) → Softmax probabilities → Result + recommendations
 ```
 
-## Alur Lengkap dari Nol
+## 📂 Project Structure
 
-### 1. Instalasi
+```
+bananavision/
+├── app.py                  # Flask backend: routes, validation gate, inference
+├── train.py                # Training script (2-phase transfer learning + evaluation)
+├── uji_batch.py            # Batch evaluation & preprocessing-mode verification
+├── templates/
+│   └── index.html          # Bilingual TailwindCSS frontend
+├── static/                 # Logo, icon, hero image
+├── training_results/       # Confusion matrix, training curves, classification report
+└── requirements.txt
+```
+
+## 🚀 Getting Started
+
+> **Note:** the trained model (`banana_model.keras`, ~101 MB) is **not included** in this repository due to GitHub's file-size limit. Train it yourself in a few minutes on a GPU (see step 3).
+
+**1. Clone & install**
+
 ```bash
+git clone https://github.com/lucqman24/bananavision.git
+cd bananavision
+python -m venv venv
+venv\Scripts\activate        # Windows  ·  source venv/bin/activate on Linux/Mac
 pip install -r requirements.txt
 ```
 
-### 2. Unduh Dataset
-Pilihan dataset publik (unduh salah satu, tanpa perlu foto sendiri):
+**2. Get the dataset**
 
-| Sumber | Catatan |
-|---|---|
-| Kaggle — *Banana Ripeness Classification Dataset* (shahriar26s) | ±13.000 citra |
-| Roboflow Universe — *Banana Ripeness Classification* | 4 kelas, ekspor format "folder classification" |
+Download the [Banalyzer dataset](https://www.kaggle.com/datasets/iamchaarles/banalyzer-banana-ripeness-classification-dataset) from Kaggle and arrange it as:
 
-Susun (atau biarkan, jika sudah begini) dengan struktur folder-per-kelas:
 ```
 dataset/
-├── train/
-│   ├── unripe/  ├── ripe/  ├── overripe/  └── rotten/
-├── valid/   (opsional)
-└── test/    (opsional)
+├── train/ (unripe · ripe · overripe · rotten)
+└── test/  (optional)
 ```
-> Jika tidak ada folder train/valid/test, `train.py` otomatis membagi 80/20.
 
-### 3. Training
+**3. Train the model** *(Google Colab T4 GPU recommended — ±20–40 minutes)*
+
 ```bash
 python train.py --data_dir dataset --epochs 15 --fine_tune_epochs 10
 ```
-Proses ini menghasilkan `banana_model.keras`, `class_names.json`, serta grafik akurasi/loss, confusion matrix, dan classification report di folder `training_results/` (siap dipakai untuk laporan/portofolio).
 
-Tanpa GPU, training tetap bisa berjalan (lebih lambat). Alternatif: jalankan `train.py` di **Google Colab** (GPU gratis), lalu unduh `banana_model.keras` + `class_names.json` ke folder proyek.
+This produces `banana_model.keras`, `class_names.json`, and evaluation artifacts in `training_results/`.
 
-### 4. Jalankan Aplikasi Web
+**4. Run the web app**
+
 ```bash
 python app.py
 ```
-Buka **http://127.0.0.1:5000**
 
-## Fitur Utama
-- Klasifikasi 4 kelas kematangan dengan distribusi probabilitas softmax
-- **Validasi objek**: citra non-pisang ditolak oleh model penjaga MobileNetV2 (ImageNet)
-- Peringatan otomatis saat konfidensi model < 60%
-- Urutan kelas terbaca otomatis dari `class_names.json` (bebas risiko label tertukar)
-- Antarmuka responsif dengan pratinjau unggahan dan drag & drop
+Open **http://127.0.0.1:5000** — upload a banana image and get an instant ripeness analysis. 🍌
 
-## Endpoint API
+## ⚠️ Limitations & Future Work
 
-| Method | Endpoint   | Deskripsi |
-|--------|-----------|-----------|
-| GET    | `/`        | Halaman utama |
-| GET    | `/health`  | Status server & model |
-| POST   | `/predict` | Klasifikasi citra (field `image`) → JSON |
+The model achieves 91.67% accuracy on in-distribution test images. Performance decreases on out-of-distribution photos (complex backgrounds, multi-object compositions) — a common CNN limitation known as **domain shift**. Planned improvements: expanding training-data diversity (multi-dataset training), stronger augmentation, and deployment to a public host.
+
+## 👤 Author
+
+**Lukman Hidayat** — © 2026 BananaVision. All rights reserved.
+
+*Built with TensorFlow · Flask · TailwindCSS · JavaScript*
